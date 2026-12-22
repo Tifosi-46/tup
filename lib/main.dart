@@ -93,7 +93,7 @@ class TesterPage extends StatefulWidget {
 
 class _TesterPageState extends State<TesterPage> {
   final _address = TextEditingController(text: '127.0.0.1');
-  final _port = TextEditingController(text: '9000');
+  final _port = TextEditingController(text: '60000');
   final _payload = TextEditingController();
   final _entries = <LogEntry>[];
   Mode _mode = Mode.tcpServer;
