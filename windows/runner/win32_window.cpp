@@ -216,6 +216,10 @@ Win32Window::MessageHandler(HWND hwnd,
     case WM_DWMCOLORIZATIONCOLORCHANGED:
       UpdateTheme(hwnd);
       return 0;
+
+    case WM_SETTINGCHANGE:
+      UpdateTheme(hwnd);
+      break;
   }
 
   return DefWindowProc(window_handle_, message, wparam, lparam);

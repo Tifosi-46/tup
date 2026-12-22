@@ -1,30 +1,59 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:tup/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Follows Windows accent and system brightness', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final dispatcher = tester.platformDispatcher;
+    addTearDown(dispatcher.clearPlatformBrightnessTestValue);
+    dispatcher.platformBrightnessTestValue = Brightness.light;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    const channel = MethodChannel('tup/system_theme');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => 0xffc83242);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(const PortTester());
+    await tester.pumpAndSettle();
+    ColorScheme scheme() =>
+        Theme.of(tester.element(find.byType(TesterPage))).colorScheme;
+    expect(scheme(), ColorScheme.fromSeed(seedColor: const Color(0xffc83242)));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    dispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    expect(scheme().brightness, Brightness.dark);
+
+    await messenger.handlePlatformMessage(
+      channel.name,
+      channel.codec.encodeMethodCall(
+        const MethodCall('accentChanged', 0xff3377cc),
+      ),
+      (_) {},
+    );
+    await tester.pumpAndSettle();
+    expect(
+      scheme(),
+      ColorScheme.fromSeed(
+        seedColor: const Color(0xff3377cc),
+        brightness: Brightness.dark,
+      ),
+    );
+  });
+
+  testWidgets('Shows endpoint controls and validates the port', (tester) async {
+    await tester.pumpWidget(const PortTester());
+
+    expect(find.text('TCP Server'), findsOneWidget);
+    expect(find.text('UDP Group'), findsOneWidget);
+    expect(find.text('127.0.0.1'), findsOneWidget);
+    expect(find.text('暂无收发记录'), findsOneWidget);
+
+    await tester.enterText(find.bySemanticsLabel('端口'), '65536');
+    await tester.tap(find.text('启动'));
     await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.textContaining('1–65535', findRichText: true), findsOneWidget);
   });
 }

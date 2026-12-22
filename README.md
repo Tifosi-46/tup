@@ -1,17 +1,15 @@
-# tup
+# TUP 端口测试工具
 
-TCP\UDP端口测试工具
+在 Flutter 项目根目录运行 `flutter run -d windows` 启动桌面应用。
 
-## Getting Started
+界面跟随 Windows「设置 → 个性化 → 颜色」中的强调色与应用的浅色或深色模式。
 
-This project is a starting point for a Flutter application.
+| 模式 | 地址与端口 | 发送行为 |
+| --- | --- | --- |
+| TCP Server | 本地监听地址与端口 | 发送给所有已连接客户端 |
+| TCP Client | 目标地址与端口 | 发送给远端 TCP 服务 |
+| UDP Server | 本地监听地址与端口 | 回复最近一次数据报的来源 |
+| UDP Client | 目标地址与端口 | 从自动分配的本地端口发送并接收回复 |
+| UDP Group | IPv4 多播地址与端口 | 加入多播组并向组地址发送 |
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+本机互测时，打开两个实例，服务端和客户端都填写 `127.0.0.1:9000` 对应的地址与端口。先启动服务端，再连接或启动客户端。发送区支持 UTF-8 文本和 HEX 字节，例如 `48 69`。收发记录会按所选格式显示数据，并标明时间、地址与字节数。
